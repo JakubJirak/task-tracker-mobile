@@ -39,6 +39,7 @@ export default function RootLayout() {
 
   client.setConfig({
     axios: axiosClient,
+    baseURL: axiosClient.defaults.baseURL,
   });
 
   const MyTheme = {

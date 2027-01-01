@@ -1,56 +1,62 @@
-# Welcome to your Expo app 👋
+# Task Tracker – mobilní aplikace
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobilní verze osobního task trackeru, který umí sledovat i celé projekty: úkoly, události,
+školní termíny, projekty s podprojekty a vlastní barevné tagy. Postavená na Expo a React Native.
 
-## Get started
+| Část | Repozitář |
+| --- | --- |
+| Mobilní aplikace | tento repozitář |
+| API (Laravel) | [task-tracker-backend](https://github.com/JakubJirak/task-tracker-backend) |
+| Web (Vue) | [task-tracker-frontend](https://github.com/JakubJirak/task-tracker-frontend) |
 
-1. Install dependencies
+## Vlastní deploy
 
-   ```bash
-   npm install
+Aplikace potřebuje běžící API, nejdřív ho tedy nasaďte podle
+[návodu v backendu](https://github.com/JakubJirak/task-tracker-backend#vlastní-deploy).
+Samotnou aplikaci sestaví [EAS Build](https://docs.expo.dev/build/introduction/), stačí účet
+na Expo.
+
+1. Stáhněte projekt a přihlaste se:
+
+   ```sh
+   git clone https://github.com/JakubJirak/task-tracker-mobile.git
+   cd task-tracker-mobile
+   bun install
+   npm install -g eas-cli
+   eas login
    ```
 
-2. Start the app
+2. V `app.json` smažte `extra.eas.projectId` (patří původnímu projektu) a založte vlastní:
 
-   ```bash
-   npx expo start
+   ```sh
+   eas init
    ```
 
-In the output, you'll find options to open the app in a
+3. Nastavte adresu svého API. Musí začínat `https://` a končit `/api`:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```sh
+   eas env:set --name EXPO_PUBLIC_API_URL --value https://tasks.example.com/api \
+     --environment preview --visibility plaintext
+   ```
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+4. Sestavte APK a nainstalujte ho z odkazu, který příkaz vypíše:
 
-## Get a fresh project
+   ```sh
+   eas build --platform android --profile preview
+   ```
 
-When you're ready, run:
+## Lokální vývoj
 
-```bash
-npm run reset-project
+Potřebujete [Bun](https://bun.sh), Android Studio nebo Xcode a
+[backend spuštěný lokálně](https://github.com/JakubJirak/task-tracker-backend#lokální-vývoj).
+
+```sh
+bun install
+cp .env.example .env.local
+npx expo run:android   # nebo run:ios
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Na telefonu `localhost` znamená telefon, ne počítač. Do `.env.local` proto dejte IP adresu
+počítače v místní síti a backend spusťte přes `php artisan serve --host=0.0.0.0`.
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Klient v `src/client` se generuje z `api.json` příkazem `bun run openapi-ts`.
