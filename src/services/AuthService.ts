@@ -23,13 +23,6 @@ export async function register(
   password_confirmation: string,
   device_name: string,
 ) {
-  console.log("Registering user", {
-    name,
-    email,
-    password,
-    password_confirmation,
-    device_name,
-  });
   const { data } = await axiosClient.post("/mobile/register", {
     name,
     email,
